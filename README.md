@@ -64,14 +64,26 @@ fizzbuzz-api-tests/
 
 ### 2. Mock server ([mock-server.cjs](mock-server.cjs))
 
-A plain Node `http` server on port 5000 that implements the spec:
+`mock-server.cjs` is a small stand-in for the FizzBuzz API, so the tests can run out of the box. When you set `FIZZBUZZ_BASE_URL`, the same tests run against the real service instead.
 
-- Only `POST /api/fizzbuzz` exists. Anything else returns `404`.
+**Why it is needed**
+
+The tests need a running API to call, and the real service is not always available.
+
+- **The tests run anywhere.** After cloning the repo, `npm install` and `npm test` are enough. You do not need to deploy or configure the real API.
+- **It checks the tests themselves.** The mock follows the spec, so a passing run shows the assertions are correct. If the same tests later fail against the real API, the problem is in the API, not in the tests.
+- **You never start it by hand.** Playwright starts it before the tests and stops it afterwards (see `webServer` in [playwright.config.ts](playwright.config.ts)).
+
+It is a stand-in for local runs, not the system under test.
+
+**What it does**
+
+A plain Node `http` server on port 5000, with no dependencies:
+
+- `POST /api/fizzbuzz` maps each number to `Fizz`, `Buzz`, `FizzBuzz` or the number itself, and returns `200 { "results": [...] }`.
 - Invalid JSON returns `400 { "error": "Malformed JSON" }`.
 - A `numbers` value that is not a non-empty array of positive integers returns `400`.
-- Otherwise it maps each number to `Fizz`, `Buzz`, `FizzBuzz` or the number, and returns `200 { "results": [...] }`.
-
-It exists so the suite can run anywhere. It is a reference implementation, not the system under test.
+- Any other URL or HTTP method returns `404`.
 
 ### 3. Test suite ([tests/fizzbuzz.spec.ts](tests/fizzbuzz.spec.ts))
 
